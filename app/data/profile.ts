@@ -188,7 +188,7 @@ export const profile: {
         "Built to Ship: Integrated a sandboxed Razorpay payment flow for premium features and deployed the complete application on AWS EC2 as a publicly accessible production system.",
       ],
       links: {
-        live: "https://devmatch.live/",
+        live: "https://devmatch.buzz/",
         github: "https://github.com/vaidyad18/DevMatch-Web",
       },
     },
