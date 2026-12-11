@@ -212,6 +212,31 @@ export const profile: {
         github: "https://github.com/vaidyad18/CareerPilot",
       },
     },
+    {
+      title: "DataFlow Studio",
+      subtitle: "Drag-and-Drop Data Engineering Platform",
+      period: "Mar 2026 – Sep 2026 · Built at Nagarro",
+      description:
+        "A visual data engineering platform that simplifies complex ETL/ELT workflows through a drag-and-drop interface, enabling users to configure data pipelines, automate processing tasks, and manage execution without writing separate scripts for every workflow.",
+      tech: [
+        "React.js",
+        "TypeScript",
+        "Node.js",
+        "MySQL",
+        "Python",
+        "PySpark",
+        "Apache Spark",
+        "Databricks",
+        "Microsoft Azure",
+      ],
+      highlights: [
+        "Visual Pipeline Builder: Developed drag-and-drop ETL/ELT activities, allowing users to visually configure data processing workflows instead of manually writing individual scripts.",
+        "Backend & API Architecture: Designed and integrated 25+ RESTful APIs using Node.js and Express.js to support pipeline configuration, data-flow management, and workflow operations.",
+        "Automated Pipeline Execution: Worked on trigger-based scheduling and pipeline execution workflows, integrating Python and PySpark processing with Apache Spark and Databricks.",
+        "Monitoring & Data Processing: Contributed to execution monitoring and data-processing workflows, helping users manage pipeline runs and build more maintainable data integration processes.",
+      ],
+      links: {},
+    },
   ],
   education: [
     {
