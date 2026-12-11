@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getGfgData } from "@/app/lib/api-fetchers";
 
-export const revalidate = 3600; // Cache on server for 1 hour
+export const revalidate = 300; // Refresh GFG data every 5 minutes
 
 export async function GET(request: Request) {
 	const { searchParams } = new URL(request.url);
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 
 		return NextResponse.json(result, {
 			headers: {
-				"Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600",
+				"Cache-Control": "public, s-maxage=300, stale-while-revalidate=60",
 			},
 		});
 	} catch (error) {
