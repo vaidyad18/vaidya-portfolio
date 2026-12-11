@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 // These types match the desktop version
 interface ContributionDay {
@@ -65,6 +65,33 @@ export default function MobileContributionGraphUI({
 	}, [githubData?.total]);
 	const selectedYear = years[0] || "2026"; // Default to most recent year
 
+	const [liveGfgData, setLiveGfgData] = useState(gfgData);
+
+	useEffect(() => {
+		let cancelled = false;
+		const refreshGfgActivity = async () => {
+			try {
+				const response = await fetch("/api/gfg?username=vaidyadantq0y", {
+					cache: "no-store",
+				});
+				if (!response.ok) return;
+				const latest = await response.json();
+				if (!cancelled && latest?.calendar && typeof latest.calendar === "object") {
+					setLiveGfgData(latest.calendar as Record<string, number>);
+				}
+			} catch (error) {
+				console.error("Unable to refresh GFG heatmap:", error);
+			}
+		};
+
+		const intervalId = window.setInterval(refreshGfgActivity, 5 * 60 * 1000);
+		return () => {
+			cancelled = true;
+			window.clearInterval(intervalId);
+		};
+	}, []);
+
+
 	const rawContributions = githubData?.contributions || [];
 
 	const getLevelForCount = (c: number) => {
@@ -89,7 +116,7 @@ export default function MobileContributionGraphUI({
 						count,
 					};
 				} else {
-					const count = gfgData[c.date] || 0;
+					const count = liveGfgData[c.date] || 0;
 					return {
 						date: c.date,
 						level: getLevelForCount(count),
@@ -97,7 +124,7 @@ export default function MobileContributionGraphUI({
 					};
 				}
 			});
-	}, [rawContributions, selectedYear, platform, leetcodeData, gfgData]);
+	}, [rawContributions, selectedYear, platform, leetcodeData, liveGfgData]);
 
 	const platformTotal = useMemo(
 		() => yearContributions.reduce((acc, curr) => acc + curr.count, 0),
