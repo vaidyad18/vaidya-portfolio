@@ -11,12 +11,17 @@ import SharedVideoPreview from "./ui/SharedVideoPreview";
 
 interface DesktopProjectDirectViewProps {
 	project: Project;
+	isDirect?: boolean;
 }
 
-export default function DesktopProjectDirectView({ project }: DesktopProjectDirectViewProps) {
+export default function DesktopProjectDirectView({ project, isDirect = true }: DesktopProjectDirectViewProps) {
 	const router = useRouter();
 	const [isMaximized, setIsMaximized] = useState(false);
 	const youtubeEmbedUrl = getYouTubeEmbedUrl(project.links.demo);
+	const closeModal = () => {
+		if (isDirect) router.replace("/projects");
+		else router.back();
+	};
 
 	// Proactively prefetch destination routes into memory on mount for instant navigation
 	useEffect(() => {
@@ -26,7 +31,7 @@ export default function DesktopProjectDirectView({ project }: DesktopProjectDire
 
 	return (
 		<div
-			onClick={() => router.push("/")}
+			onClick={closeModal}
 			className="fixed inset-0 bg-background/60 backdrop-blur-md z-50 flex items-center justify-center p-0 cursor-zoom-out"
 		>
 			<motion.div
@@ -52,15 +57,15 @@ export default function DesktopProjectDirectView({ project }: DesktopProjectDire
 
 					{/* Controls */}
 					<div className="flex items-center gap-2">
-						<Link
-							href="/projects"
-							prefetch={true}
-							title="Minimize to Projects (/projects)"
-							aria-label="Minimize to Projects"
+						<button
+							type="button"
+							onClick={closeModal}
+							title="Minimize project window"
+							aria-label="Minimize project window"
 							className="w-6 h-6 border-[2px] border-border bg-[var(--color-accent-secondary)] flex items-center justify-center font-black text-xs text-border hover:-translate-y-[1px] hover:shadow-[1px_1px_0_0_#000000] active:translate-y-0 active:shadow-none transition-all cursor-pointer"
 						>
 							-
-						</Link>
+						</button>
 						<button
 							onClick={() => setIsMaximized(!isMaximized)}
 							title={isMaximized ? "Restore Window" : "Maximize"}
@@ -71,7 +76,7 @@ export default function DesktopProjectDirectView({ project }: DesktopProjectDire
 						</button>
 						<button
 							type="button"
-							onClick={() => router.replace("/projects")}
+							onClick={closeModal}
 							title="Close project modal"
 							aria-label="Close project modal and return to projects"
 							className="w-6 h-6 border-[2px] border-border bg-[var(--color-accent)] flex items-center justify-center font-black text-xs text-border hover:-translate-y-[1px] hover:shadow-[1px_1px_0_0_#000000] active:translate-y-0 active:shadow-none transition-all cursor-pointer"
