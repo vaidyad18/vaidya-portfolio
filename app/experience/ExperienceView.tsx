@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { FiExternalLink } from "react-icons/fi";
-import MagneticWrap from "@/app/components/MagneticWrap";
 import { profile } from "@/app/data/profile";
 
 const stagger = {
@@ -96,30 +94,6 @@ export default function ExperienceView() {
 								</div>
 								<div className="flex flex-wrap items-center gap-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
 									<span className="whitespace-nowrap">{exp.period}</span>
-									{exp.offerLetter && (
-										<MagneticWrap>
-											<a
-												href={exp.offerLetter}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="inline-flex items-center gap-1 text-accent-secondary hover:text-foreground transition-colors whitespace-nowrap"
-											>
-												Offer Letter <FiExternalLink size={12} />
-											</a>
-										</MagneticWrap>
-									)}
-									{exp.completionLetter && (
-										<MagneticWrap>
-											<a
-												href={exp.completionLetter}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="inline-flex items-center gap-1 text-accent-secondary hover:text-foreground transition-colors whitespace-nowrap"
-											>
-												Completion Letter <FiExternalLink size={12} />
-											</a>
-										</MagneticWrap>
-									)}
 								</div>
 							</div>
 
