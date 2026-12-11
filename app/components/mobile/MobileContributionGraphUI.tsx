@@ -260,7 +260,7 @@ export default function MobileContributionGraphUI({
 				className={`w-full bg-card border-[3px] border-border shadow-md p-3 flex flex-col gap-2 transition-all duration-200 relative ${getShadowHoverClass()}`}
 			>
 				{/* Scrollable Grid Container (Rule 10.5) */}
-				<div className="overflow-x-auto overscroll-contain pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+				<div className="max-h-[6rem] overflow-x-auto overflow-y-auto overscroll-contain pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
 					<div className="min-w-[40rem] w-max mx-auto flex flex-col">
 						{/* Month Labels row */}
 						<div className="flex text-[0.625rem] font-semibold text-muted-foreground mb-1 h-3 pl-[1.875rem] relative">
