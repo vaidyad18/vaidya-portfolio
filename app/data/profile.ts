@@ -97,7 +97,7 @@ export const profile: {
   experience: [
     {
       company: "Nagarro",
-      role: "Associate Engineer Trainee",
+      role: "Associate Software Engineer Trainee",
       period: "Mar 2026 – Sep 2026",
       description:
         "Building production-grade web and data systems across the MERN stack and modern cloud data platforms, bridging application engineering with scalable data workflows.",
