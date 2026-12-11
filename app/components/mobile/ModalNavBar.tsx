@@ -23,15 +23,14 @@ export default function ModalNavBar({ onClose, isDirect }: ModalNavBarProps) {
 	return (
 		<nav className="sticky bottom-0 w-full py-[var(--spacing-fluid-xs-val)] bg-muted border-t-2 border-border flex items-center justify-around shrink-0 mt-auto z-10">
 			{/* Recent Apps */}
-			<Link
-				href="/projects"
-				prefetch={true}
-				onTouchStart={() => router.prefetch("/projects")}
-				aria-label="Recent apps"
+			<button
+				type="button"
+				onClick={onClose ?? (() => (isDirect ? router.replace("/projects") : router.back()))}
+				aria-label="Minimize project window"
 				className={navBtnClass}
 			>
 				<span className="font-sans font-bold text-foreground">|||</span>
-			</Link>
+			</button>
 
 			{/* Home Button: Instant close when in client mode, or Link to / when in direct mode */}
 			{onClose ? (
