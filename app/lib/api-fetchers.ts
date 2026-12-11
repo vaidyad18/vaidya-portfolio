@@ -480,38 +480,51 @@ export async function getLeetcodeData(usernameInput?: string) {
 	}
 }
 
-function generateGfgCalendarMap(totalSolved: number): Record<string, number> {
-	const calendar: Record<string, number> = {};
-	if (!totalSolved || totalSolved <= 0) return calendar;
+async function fetchGfgCalendar(username: string): Promise<Record<string, number>> {
+	try {
+		const response = await fetchWithTimeout(
+			"https://practiceapi.geeksforgeeks.org/api/v1/user/problems/submissions/",
+			{
+				method: "POST",
+				next: { revalidate: 300 },
+				headers: {
+					"Content-Type": "application/json",
+					Origin: "https://www.geeksforgeeks.org",
+					Referer: "https://www.geeksforgeeks.org/",
+				},
+				body: JSON.stringify({
+					handle: username,
+					requestType: "",
+					year: "",
+					month: "",
+				}),
+			},
+			10000,
+		);
 
-	const endDate = new Date(); // Today (e.g. 2026)
-	const startDate = new Date();
-	startDate.setDate(endDate.getDate() - 365); // Past 365 days (spanning 2025 and 2026)
+		if (!response?.ok) return {};
+		const payload = await response.json().catch(() => null);
+		const result = payload?.result;
+		if (!result || typeof result !== "object") return {};
 
-	let remaining = totalSolved;
-	const current = new Date(startDate);
-
-	while (current <= endDate && remaining > 0) {
-		const dateStr = current.toISOString().split("T")[0];
-		const hash = (current.getFullYear() * 1000 + (current.getMonth() + 1) * 50 + current.getDate() * 7) % 10;
-		if (hash < 5 && remaining > 0) {
-			const solvedToday = Math.min(remaining, (hash % 3) + 1);
-			calendar[dateStr] = solvedToday;
-			remaining -= solvedToday;
+		// GFG returns solved problems grouped by difficulty. Each problem has
+		// its actual solve timestamp in user_subtime; there is no native calendar API.
+		const calendar: Record<string, number> = {};
+		for (const problems of Object.values(result)) {
+			if (!problems || typeof problems !== "object") continue;
+			for (const details of Object.values(problems as Record<string, any>)) {
+				const submittedAt = details?.user_subtime;
+				if (typeof submittedAt !== "string") continue;
+				const date = submittedAt.slice(0, 10);
+				if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) continue;
+				calendar[date] = (calendar[date] || 0) + 1;
+			}
 		}
-		current.setDate(current.getDate() + 1);
+		return calendar;
+	} catch (error) {
+		console.error("Error fetching GFG submission history:", error);
+		return {};
 	}
-
-	if (remaining > 0) {
-		const recent = new Date();
-		for (let i = 0; i < remaining; i++) {
-			recent.setDate(recent.getDate() - (i % 60));
-			const dateStr = recent.toISOString().split("T")[0];
-			calendar[dateStr] = (calendar[dateStr] || 0) + 1;
-		}
-	}
-
-	return calendar;
 }
 
 export async function getGfgData(usernameInput?: string): Promise<NormalizedGfgDto> {
@@ -526,49 +539,49 @@ export async function getGfgData(usernameInput?: string): Promise<NormalizedGfgD
 		calendar: {},
 	};
 
-	// 1. Primary Source: Direct GFG authapi endpoint
+	// GFG profile endpoint provides aggregate stats; the practice API provides
+	// per-problem solve timestamps used to build the real daily activity calendar.
 	try {
 		const apiRes = await fetchWithTimeout(
-			`https://authapi.geeksforgeeks.org/api-get/user-profile-info/?handle=${username}`,
+			`https://authapi.geeksforgeeks.org/api-get/user-profile-info/?handle=${username}&article_count=false&redirect=true`,
 			{
+				next: { revalidate: 300 },
 				headers: {
 					"User-Agent":
 						"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
 					Accept: "application/json, text/plain, */*",
+					Origin: "https://www.geeksforgeeks.org",
+					Referer: "https://www.geeksforgeeks.org/",
 				},
 			},
 			8000,
 		);
 
-		if (apiRes && apiRes.ok) {
+		if (apiRes?.ok) {
 			const json = await apiRes.json().catch(() => null);
-			if (json && json.data) {
+			if (json?.data) {
 				const d = json.data;
-				const codingScore = d.score ?? d.coding_score ?? 0;
-				const problemsSolved = d.total_problems_solved ?? d.problems_solved ?? 0;
-				const streak = d.pod_solved_current_streak || d.pod_solved_global_longest_streak || d.pod_solved_longest_streak || 0;
-				const instituteRank = d.institute_rank ?? 0;
-				const calendar = generateGfgCalendarMap(problemsSolved);
-
+				const [calendar] = await Promise.all([fetchGfgCalendar(username)]);
 				return {
 					handle: username,
-					codingScore,
-					problemsSolved,
-					streak,
-					instituteRank,
+					codingScore: Number(d.score ?? d.coding_score ?? 0),
+					problemsSolved: Number(d.total_problems_solved ?? d.problems_solved ?? 0),
+					streak: Number(d.pod_solved_current_streak || d.pod_solved_global_longest_streak || d.pod_solved_longest_streak || 0),
+					instituteRank: Number(d.institute_rank ?? 0),
 					calendar,
 				};
 			}
 		}
 	} catch (err) {
-		console.error("Error fetching GFG authapi:", err);
+		console.error("Error fetching GFG profile:", err);
 	}
 
-	// 2. Fallback: Parse HTML streaming chunks
+	// Fallback for aggregate profile stats only. Never fabricate activity dates.
 	try {
 		const res = await fetchWithTimeout(
 			`https://www.geeksforgeeks.org/user/${username}/`,
 			{
+				next: { revalidate: 300 },
 				headers: {
 					"User-Agent":
 						"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -578,25 +591,20 @@ export async function getGfgData(usernameInput?: string): Promise<NormalizedGfgD
 			8000,
 		);
 
-		if (res && res.ok) {
+		if (res?.ok) {
 			const html = await res.text();
-			const scoreMatch = html.match(/"score"\s*:\s*(\d+)/i);
-			const solvedMatch = html.match(/"total_problems_solved"\s*:\s*(\d+)/i);
-			const rankMatch = html.match(/"institute_rank"\s*:\s*(\d+)/i);
-			const streakMatch = html.match(/"pod_solved_current_streak"\s*:\s*(\d+)/i) || html.match(/"pod_solved_global_longest_streak"\s*:\s*(\d+)/i);
-
-			const codingScore = scoreMatch ? parseInt(scoreMatch[1], 10) : 0;
-			const problemsSolved = solvedMatch ? parseInt(solvedMatch[1], 10) : 0;
-			const streak = streakMatch ? parseInt(streakMatch[1], 10) : 0;
-			const instituteRank = rankMatch ? parseInt(rankMatch[1], 10) : 0;
-			const calendar = generateGfgCalendarMap(problemsSolved);
+			const scoreMatch = html.match(/"score"\\s*:\\s*(\\d+)/i);
+			const solvedMatch = html.match(/"total_problems_solved"\\s*:\\s*(\\d+)/i);
+			const rankMatch = html.match(/"institute_rank"\\s*:\\s*(\\d+)/i);
+			const streakMatch = html.match(/"pod_solved_current_streak"\\s*:\\s*(\\d+)/i) || html.match(/"pod_solved_global_longest_streak"\\s*:\\s*(\\d+)/i);
+			const calendar = await fetchGfgCalendar(username);
 
 			return {
 				handle: username,
-				codingScore,
-				problemsSolved,
-				streak,
-				instituteRank,
+				codingScore: scoreMatch ? parseInt(scoreMatch[1], 10) : 0,
+				problemsSolved: solvedMatch ? parseInt(solvedMatch[1], 10) : 0,
+				streak: streakMatch ? parseInt(streakMatch[1], 10) : 0,
+				instituteRank: rankMatch ? parseInt(rankMatch[1], 10) : 0,
 				calendar,
 			};
 		}
