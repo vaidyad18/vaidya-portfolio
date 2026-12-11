@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface ContributionDay {
 	date: string;
@@ -35,6 +35,32 @@ export default function GithubCalendarUI({
 	const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
 	const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
 
+	const [liveGfgData, setLiveGfgData] = useState(gfgData);
+
+	useEffect(() => {
+		let cancelled = false;
+		const refreshGfgActivity = async () => {
+			try {
+				const response = await fetch("/api/gfg?username=vaidyadantq0y", {
+					cache: "no-store",
+				});
+				if (!response.ok) return;
+				const latest = await response.json();
+				if (!cancelled && latest?.calendar && typeof latest.calendar === "object") {
+					setLiveGfgData(latest.calendar as Record<string, number>);
+				}
+			} catch (error) {
+				console.error("Unable to refresh GFG heatmap:", error);
+			}
+		};
+
+		const intervalId = window.setInterval(refreshGfgActivity, 5 * 60 * 1000);
+		return () => {
+			cancelled = true;
+			window.clearInterval(intervalId);
+		};
+	}, []);
+
 	const rawContributions = githubData?.contributions || [];
 
 	const getLevelForCount = (c: number) => {
@@ -58,7 +84,7 @@ export default function GithubCalendarUI({
 					count,
 				};
 			} else {
-				const count = gfgData[c.date] || 0;
+				const count = liveGfgData[c.date] || 0;
 				return {
 					date: c.date,
 					level: getLevelForCount(count),
