@@ -196,3 +196,52 @@ html[data-theme="dark"] .hover\:shadow-\[3px_3px_0_0_var\(--color-accent-seconda
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A radial colour-world reveal, expanding from the theme toggle. */
+@keyframes theme-world-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-origin-x, 50vw) var(--theme-origin-y, 3rem));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-origin-x, 50vw) var(--theme-origin-y, 3rem));
+  }
+}
+@keyframes theme-world-fade {
+  to { opacity: 0.88; }
+}
+::view-transition-old(root) {
+  animation: theme-world-fade 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-world-reveal 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+::view-transition-group(root) {
+  animation-duration: 900ms;
+}
+.theme-toggle {
+  isolation: isolate;
+}
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgb(165 180 252 / 0.28), transparent 65%);
+  opacity: 0;
+  transform: scale(0.35);
+  transition: opacity 350ms ease, transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.theme-toggle:hover::before,
+.theme-toggle:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(root) {
+    animation: none !important;
+  }
+}
