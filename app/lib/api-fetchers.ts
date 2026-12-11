@@ -516,7 +516,7 @@ async function fetchGfgCalendar(username: string): Promise<Record<string, number
 				const submittedAt = details?.user_subtime;
 				if (typeof submittedAt !== "string") continue;
 				const date = submittedAt.slice(0, 10);
-				if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) continue;
+				if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
 				calendar[date] = (calendar[date] || 0) + 1;
 			}
 		}
@@ -593,10 +593,10 @@ export async function getGfgData(usernameInput?: string): Promise<NormalizedGfgD
 
 		if (res?.ok) {
 			const html = await res.text();
-			const scoreMatch = html.match(/"score"\\s*:\\s*(\\d+)/i);
-			const solvedMatch = html.match(/"total_problems_solved"\\s*:\\s*(\\d+)/i);
-			const rankMatch = html.match(/"institute_rank"\\s*:\\s*(\\d+)/i);
-			const streakMatch = html.match(/"pod_solved_current_streak"\\s*:\\s*(\\d+)/i) || html.match(/"pod_solved_global_longest_streak"\\s*:\\s*(\\d+)/i);
+			const scoreMatch = html.match(/"score"\s*:\s*(\d+)/i);
+			const solvedMatch = html.match(/"total_problems_solved"\s*:\s*(\d+)/i);
+			const rankMatch = html.match(/"institute_rank"\s*:\s*(\d+)/i);
+			const streakMatch = html.match(/"pod_solved_current_streak"\s*:\s*(\d+)/i) || html.match(/"pod_solved_global_longest_streak"\s*:\s*(\d+)/i);
 			const calendar = await fetchGfgCalendar(username);
 
 			return {
