@@ -30,6 +30,14 @@ export default function MobileProjectModal({
 	const router = useRouter();
 	const otherProjects = allProjects.filter((p) => p.title !== project.title);
 	const youtubeEmbedUrl = getYouTubeEmbedUrl(project.links.demo);
+	const closeModal = () => {
+		if (onClose) {
+			onClose();
+			return;
+		}
+		if (isDirect) router.replace("/projects");
+		else router.back();
+	};
 
 	// Proactively prefetch destination routes into memory on mount for instant navigation
 	useEffect(() => {
@@ -40,13 +48,7 @@ export default function MobileProjectModal({
 	return (
 		<div className="xl:hidden">
 			<div
-				onClick={() => {
-					if (onClose) {
-						onClose();
-					} else {
-						router.push("/");
-					}
-				}}
+				onClick={closeModal}
 				className="fixed inset-0 z-[9999] flex justify-center bg-background/95 backdrop-blur-sm cursor-zoom-out"
 			>
 				{/* Inner Modal Shell (Column Cap) */}
@@ -90,10 +92,10 @@ export default function MobileProjectModal({
 					{/* 3. Channel & Action Row */}
 					<section className="flex items-end justify-between px-fluid-sm pt-fluid-md pb-fluid-xs border-b-2 border-border shrink-0">
 						{/* Left: Profile & Name */}
-						{onClose ? (
+						{(
 							<button
 								type="button"
-								onClick={onClose}
+								onClick={closeModal}
 								className="flex items-center gap-fluid-sm min-w-0 group cursor-pointer"
 							>
 								<div className="w-[var(--spacing-fluid-xl-val)] h-[var(--spacing-fluid-xl-val)] rounded-full bg-foreground shrink-0 flex items-center justify-center p-[var(--spacing-fluid-xs-val)] overflow-hidden">
@@ -103,15 +105,6 @@ export default function MobileProjectModal({
 									{profile.name.split(" ")[0]}
 								</span>
 							</button>
-						) : (
-							<Link href="/" className="flex items-center gap-fluid-sm min-w-0 group">
-								<div className="w-[var(--spacing-fluid-xl-val)] h-[var(--spacing-fluid-xl-val)] rounded-full bg-foreground shrink-0 flex items-center justify-center p-[var(--spacing-fluid-xs-val)] overflow-hidden">
-									<Logo className="w-full h-full text-background group-hover:scale-110 transition-transform duration-300" />
-								</div>
-								<span className="font-sans capitalize text-small text-foreground truncate min-w-0 group-hover:text-[var(--color-accent-warning)] transition-colors">
-									{profile.name.split(" ")[0]}
-								</span>
-							</Link>
 						)}
 
 						{/* Right: Actions */}
@@ -198,7 +191,7 @@ export default function MobileProjectModal({
 					</aside>
 
 					{/* 5. Sticky Android Nav Bar */}
-					<ModalNavBar onClose={onClose} isDirect={isDirect} />
+					<ModalNavBar onClose={closeModal} isDirect={isDirect} />
 				</article>
 			</div>
 		</div>
