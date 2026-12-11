@@ -69,15 +69,15 @@ export default function DesktopProjectDirectView({ project }: DesktopProjectDire
 						>
 							▢
 						</button>
-						<Link
-							href="/"
-							prefetch={true}
-							title="Close to Home (/)"
-							aria-label="Close to Home"
+						<button
+							type="button"
+							onClick={() => router.replace("/projects")}
+							title="Close project modal"
+							aria-label="Close project modal and return to projects"
 							className="w-6 h-6 border-[2px] border-border bg-[var(--color-accent)] flex items-center justify-center font-black text-xs text-border hover:-translate-y-[1px] hover:shadow-[1px_1px_0_0_#000000] active:translate-y-0 active:shadow-none transition-all cursor-pointer"
 						>
 							✕
-						</Link>
+						</button>
 					</div>
 				</div>
 
