@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { FiCode } from "react-icons/fi";
 import type { NormalizedGfgDto } from "@/app/lib/schemas";
 
@@ -22,10 +23,41 @@ export default function GfgWidget({
 	delay = 0.65,
 	style,
 }: GfgWidgetProps) {
-	const codingScore = gfgData?.codingScore ?? 0;
-	const problemsSolved = gfgData?.problemsSolved ?? 0;
-	const streak = gfgData?.streak ?? 0;
-	const instituteRank = gfgData?.instituteRank ?? 0;
+	const [liveGfgData, setLiveGfgData] = useState<NormalizedGfgDto | undefined>(gfgData);
+
+	useEffect(() => {
+		let cancelled = false;
+
+		const refreshGfgStats = async () => {
+			try {
+				const response = await fetch("/api/gfg?username=vaidyadantq0y", {
+					cache: "no-store",
+				});
+				if (!response.ok) return;
+
+				const latest = (await response.json()) as NormalizedGfgDto;
+				if (!cancelled && latest && typeof latest === "object") {
+					setLiveGfgData(latest);
+				}
+			} catch (error) {
+				console.error("Unable to refresh GFG stats:", error);
+			}
+		};
+
+		void refreshGfgStats();
+		const intervalId = window.setInterval(refreshGfgStats, 5 * 60 * 1000);
+
+		return () => {
+			cancelled = true;
+			window.clearInterval(intervalId);
+		};
+	}, []);
+
+	const currentGfgData = liveGfgData ?? gfgData;
+	const codingScore = currentGfgData?.codingScore ?? 0;
+	const problemsSolved = currentGfgData?.problemsSolved ?? 0;
+	const streak = currentGfgData?.streak ?? 0;
+	const instituteRank = currentGfgData?.instituteRank ?? 0;
 
 	return (
 		<RetroCard
@@ -47,7 +79,7 @@ export default function GfgWidget({
 			}
 			footer={
 				<CardFooter
-					left={`HANDLE: ${gfgData?.handle || "vaidyadantq0y"}`}
+					left={`HANDLE: ${currentGfgData?.handle || "vaidyadantq0y"}`}
 					right="SYS_SYNCED"
 				/>
 			}
