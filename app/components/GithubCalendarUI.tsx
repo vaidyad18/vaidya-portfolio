@@ -284,7 +284,7 @@ export default function GithubCalendarUI({
 					{/* Scrollable Grid Container */}
 					<div className="flex-1 flex flex-col justify-center min-h-0">
 						<div
-							className="overflow-x-auto overflow-y-hidden pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+							className="max-h-[6rem] min-h-0 overflow-x-auto overflow-y-auto overscroll-contain pb-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
 							onMouseMove={handleMouseMove}
 						>
 							<div className="min-w-[640px] w-max mx-auto flex flex-col">
