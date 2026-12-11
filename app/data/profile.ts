@@ -21,8 +21,6 @@ export interface ExperienceItem {
   description: string;
   tech: string[];
   highlights: string[];
-  offerLetter?: string;
-  completionLetter?: string;
 }
 
 export interface EducationItem {
@@ -100,7 +98,7 @@ export const profile: {
     {
       company: "Nagarro",
       role: "Associate Engineer Trainee",
-      period: "Mar 2026 – Present",
+      period: "Mar 2026 – Sep 2026",
       description:
         "Building production-grade web and data systems across the MERN stack and modern cloud data platforms, bridging application engineering with scalable data workflows.",
       tech: [
@@ -120,7 +118,6 @@ export const profile: {
         "Data Engineering: Engineered PySpark ETL pipelines on Databricks and Microsoft Azure to ingest, transform, validate, and prepare data for downstream analytics and reporting workflows.",
         "Scale & Reliability: Worked across application and data layers to build modular pipelines and services that are easier to maintain, extend, and operate as data volumes and product requirements grow.",
       ],
-      offerLetter: "/Nagarro-offer-letter.pdf",
     },
     {
       company: "4 Way Technologies",
@@ -143,7 +140,6 @@ export const profile: {
         "Globalization: Implemented localization across 8+ languages and collaborated with the AI/ML team on locale-aware content adaptation, enabling the platform to support multi-region user experiences.",
         "Performance Engineering: Reduced unnecessary API traffic by 40%+ and improved page load times by 25%+ using lazy loading, debouncing, and Sentry-driven performance monitoring.",
       ],
-      offerLetter: "/4-way-technologies.pdf",
     },
     {
       company: "JPL IT Solution",
