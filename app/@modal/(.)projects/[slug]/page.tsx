@@ -23,12 +23,12 @@ export default async function ProjectModalIntercept({
 		<>
 			{/* Mobile Modal Intercept */}
 			<div className="xl:hidden">
-				<MobileProjectModal project={project} allProjects={profile.projects} isDirect={true} />
+				<MobileProjectModal project={project} allProjects={profile.projects} isDirect={false} />
 			</div>
 
 			{/* Desktop Modal Intercept */}
 			<div className="hidden xl:flex">
-				<DesktopProjectDirectView project={project} />
+				<DesktopProjectDirectView project={project} isDirect={false} />
 			</div>
 		</>
 	);
